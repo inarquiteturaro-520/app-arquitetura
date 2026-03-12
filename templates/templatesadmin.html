@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Painel Leads</title>
+    <style>
+        body { font-family: sans-serif; display: flex; margin: 0; background: #f0f2f5; }
+        .sidebar { width: 200px; background: #2c3e50; color: white; height: 100vh; padding: 20px; }
+        .main { flex: 1; padding: 20px; }
+        .card-meta { background: white; padding: 15px; border-radius: 8px; flex: 1; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        table { width: 100%; background: white; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; border-bottom: 1px solid #ddd; text-align: left; }
+        .status-badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; background: #f39c12; color: white; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h3>Painel Arquiteto</h3>
+        <a href="/logout" style="color: white;">Sair</a>
+    </div>
+    <div class="main">
+        <div style="display: flex; gap: 20px;">
+            <div class="card-meta">Leads: <strong>{{ total }}</strong></div>
+            <div class="card-meta">Fechados: <strong>{{ fechados }}</strong></div>
+            <div class="card-meta" style="border-bottom: 4px solid #2ecc71;">Taxa: <strong>{{ "%.1f"|format(taxa) }}%</strong></div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>WhatsApp</th>
+                    <th>Projeto</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for lead in leads %}
+                <tr>
+                    <td>{{ lead[1] }}</td>
+                    <td><a href="https://wa.me/5569999864628?text=Olá {{ lead[1] }}" target="_blank">Chamar</a></td>
+                    <td>{{ lead[4] }}</td>
+                    <td>
+                        <form action="/atualizar_status/{{ lead[0] }}" method="POST">
+                            <select name="status" onchange="this.form.submit()">
+                                <option value="Pendente" {% if lead[5] == 'Pendente' %}selected{% endif %}>Pendente</option>
+                                <option value="Contrato Fechado" {% if lead[5] == 'Contrato Fechado' %}selected{% endif %}>Fechado</option>
+                                <option value="Perdido" {% if lead[5] == 'Perdido' %}selected{% endif %}>Perdido</option>
+                            </select>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
